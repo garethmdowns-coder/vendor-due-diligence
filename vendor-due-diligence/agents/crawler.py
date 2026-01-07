@@ -289,13 +289,20 @@ class VendorCrawler:
         links = []
         base_domain = urlparse(base_url).netloc
 
+       # Extract base registered domain (handles www. and subdomains)
+        import tldextract
+        base_extracted = tldextract.extract(base_url)
+        base_registered_domain = f"{base_extracted.domain}.{base_extracted.suffix}"
+        
         for link in soup.find_all('a', href=True):
             href = link['href']
             full_url = urljoin(base_url, href)
             parsed = urlparse(full_url)
 
-            # Only follow links on the same domain
-            if parsed.netloc != base_domain:
+            # Only follow links on the same registered domain (allows subdomains)
+            link_extracted = tldextract.extract(full_url)
+            link_registered_domain = f"{link_extracted.domain}.{link_extracted.suffix}"
+            if link_registered_domain != base_registered_domain:
                 continue
 
             # Skip common non-content URLs
